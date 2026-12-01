@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Usage: ./new-day 3
+# Scaffolds days/day03/ and data/day03/. If AOC_SESSION is set (your
+# session cookie from adventofcode.com), also downloads the real input.
+set -euo pipefail
+
+n=${1:?usage: ./new-day <day number>}
+dd=$(printf '%02d' "$((10#$n))")
+year=${AOC_YEAR:-2026}
+
+src="days/day$dd"
+data="data/day$dd"
+mkdir -p "$src" "$data"
+
+if [[ ! -f "$src/day$dd.ml" ]]; then
+  cat > "$src/dune" <<DUNE
+(executable
+ (name day$dd)
+ (public_name day$dd)
+ (libraries aoc))
+DUNE
+  cat > "$src/day$dd.ml" <<ML
+let parse input = Aoc.lines input
+
+let part1 input =
+  let _lines = parse input in
+  0
+
+let part2 input =
+  let _lines = parse input in
+  0
+
+let () = Aoc.run ~day:$((10#$n)) ~part1 ~part2
+ML
+  echo "created $src/day$dd.ml"
+fi
+
+[[ -f "$data/test" ]] || touch "$data/test"
+
+if [[ -n "${AOC_SESSION:-}" && ! -s "$data/input" ]]; then
+  if curl -sf --cookie "session=$AOC_SESSION" \
+       -A "${AOC_USER_AGENT:-aoc-ocaml-template new-day script}" \
+       -o "$data/input" "https://adventofcode.com/$year/day/$((10#$n))/input"; then
+    echo "downloaded $data/input"
+  else
+    rm -f "$data/input"
+    echo "could not download input (not unlocked yet, or bad session cookie)" >&2
+  fi
+fi
+
+echo "paste the sample into $data/test, then: dune exec day$dd"

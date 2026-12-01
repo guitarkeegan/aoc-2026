@@ -1,0 +1,6 @@
+_build/
+*.install
+# AoC asks that puzzle inputs not be shared publicly
+data/*/input
+# secrets (session cookie)
+.envrc

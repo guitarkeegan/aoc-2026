@@ -1,0 +1,4 @@
+# Copy to .envrc, fill in, then run: direnv allow
+export AOC_SESSION=paste-your-session-cookie-here
+# Advent of Code asks automated tools to identify themselves with contact info
+export AOC_USER_AGENT="github.com/you/aoc-2026 by you@example.com"
