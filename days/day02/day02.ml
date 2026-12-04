@@ -1,4 +1,10 @@
+(* ai refactored version *)
 let parse input = Aoc.lines input |> List.hd |> String.to_seq |> List.of_seq
+
+let make_table waypoints =
+  let tbl = Hashtbl.create (List.length waypoints) in
+  List.iteri (fun i c -> Hashtbl.add tbl c i) waypoints;
+  tbl
 
 let walk_waypoints start tbl prog =
   let rec go current prog acc =
@@ -13,34 +19,16 @@ let walk_waypoints start tbl prog =
   in
   go start prog 0
 
-let part1 input =
-  let program = parse input in
-  let wps = [| 'r'; 'o'; 'y'; 'g'; 'b'; 'v' |] in
-  let tbl = Hashtbl.create 6 in
-  List.iteri
-    (fun i c -> Hashtbl.add tbl wps.(i) i)
-    (Array.to_seq wps |> List.of_seq);
-  walk_waypoints (Hashtbl.find tbl 'r') tbl program
+let tbl = make_table [ 'r'; 'o'; 'y'; 'g'; 'b'; 'v' ]
+let longest_tbl = make_table [ 'r'; 'v'; 'b'; 'g'; 'y'; 'o' ]
+let part1 input = walk_waypoints 0 tbl (parse input)
 
 let part2 input =
-  let lines = parse input in
-  let wps = [| 'r'; 'o'; 'y'; 'g'; 'b'; 'v' |] in
-  let longest_ordering = [| 'r'; 'v'; 'b'; 'g'; 'y'; 'o' |] in
-  let tbl = Hashtbl.create 6 in
-  let longest_tbl = Hashtbl.create 6 in
-  List.iteri
-    (fun i c -> Hashtbl.add tbl wps.(i) i)
-    (Array.to_seq wps |> List.of_seq);
-  List.iteri
-    (fun i c -> Hashtbl.add longest_tbl longest_ordering.(i) i)
-    (Array.to_seq longest_ordering |> List.of_seq);
   let sorted =
-    List.sort
-      (fun a b ->
+    parse input
+    |> List.sort (fun a b ->
         compare (Hashtbl.find longest_tbl a) (Hashtbl.find longest_tbl b))
-      lines
   in
-  List.iter (fun c -> Printf.printf "%c" c) sorted;
-  walk_waypoints (Hashtbl.find tbl 'r') tbl sorted
+  walk_waypoints 0 tbl sorted
 
 let () = Aoc.run ~day:2 ~part1 ~part2
